@@ -37,8 +37,8 @@ contract HeroArenaMiningBattleFieldV1Test is Test {
         uint8[] memory ids = new uint8[](8);
         for (uint8 i; i < 8; i++) ids[i] = i + 2;
         (string[] memory names, ) = battleFields.getBattleFieldNameAndCreatedTimestampBatch(ids);
-        assertEq(names[0], "MapId002");
-        assertEq(names[7], "MapId009");
+        assertEq(names[0], "002");
+        assertEq(names[7], "009");
     }
 
     function test_DeploysBeforeOwnershipTransferAndInitializesOnlyOnce() public {

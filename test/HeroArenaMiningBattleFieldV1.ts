@@ -37,7 +37,7 @@ describe("HeroArenaMiningBattleFieldV1", async function () {
     assert.equal(await mining.read.battleFieldsInitialized(), true);
     assert.equal((await battleFields.read.owner()).toLowerCase(), mining.address.toLowerCase());
     const [names] = await battleFields.read.getBattleFieldNameAndCreatedTimestampBatch([[2, 3, 4, 5, 6, 7, 8, 9]]);
-    assert.deepEqual(names, ["MapId002", "MapId003", "MapId004", "MapId005", "MapId006", "MapId007", "MapId008", "MapId009"]);
+    assert.deepEqual(names, ["002", "003", "004", "005", "006", "007", "008", "009"]);
   });
 
   it("deploys before ownership transfer and initializes exactly once", async function () {
