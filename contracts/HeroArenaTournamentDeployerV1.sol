@@ -5,13 +5,14 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {HeroArenaProfileInterface} from "./interfaces/HeroArenaProfileInterface.sol";
+import {TournamentDependencies} from "./libraries/TournamentDependencies.sol";
 
-import "./HeroArenaWorldCupInitializable.sol";
+import "./HeroArenaTournamentV1.sol";
 
 /**
- * @title HeroArenaWorldCupDeployer
+ * @title HeroArenaTournamentDeployerV1
  */
-contract HeroArenaWorldCupDeployer is Ownable {
+contract HeroArenaTournamentDeployerV1 is Ownable {
     using SafeERC20 for IERC20;
 
     // ---------- External deps ----------
@@ -26,7 +27,7 @@ contract HeroArenaWorldCupDeployer is Ownable {
     address public currentWCAddress;
 
     // Monotonically increasing salt nonce so repeat deployments with the same
-    // (admin, bonusToken, amount) triple cannot collide / brick createWC.
+    // admin cannot collide / brick createTournament.
     uint256 public deployNonce;
 
     event AdminTokenRecovery(address indexed tokenRecovered, uint256 amount);
@@ -35,28 +36,26 @@ contract HeroArenaWorldCupDeployer is Ownable {
     constructor(IERC20 _HapToken, uint256 _registrationFee, HeroArenaProfileInterface _HeroArenaProfileSC) Ownable(msg.sender) {
         require(address(_HapToken) != address(0), "HapToken cannot be zero");
         require(address(_HeroArenaProfileSC) != address(0), "Profile SC cannot be zero");
+        TournamentDependencies.validate(address(_HapToken), address(_HeroArenaProfileSC));
         HapToken = _HapToken;
         registrationFee = _registrationFee;
         HeroArenaProfileSC = _HeroArenaProfileSC;
     }
 
-    function createWC(address _adminAddress, address _bonusToken, uint256 _bonusAmount)
+    /// @notice Deploy a tournament with a fixed registration cap. Rewards are handled externally.
+    /// @param _maxRegisteredPlayers Maximum paid and free registrations; must be at least 2.
+    function createTournament(address _adminAddress, uint256 _maxRegisteredPlayers)
         external
         onlyOwner
     {
         require(_adminAddress != address(0), "admin cannot be zero");
+        require(_maxRegisteredPlayers > 1, "Registration limit must be 2 at least");
 
-        // a non-zero bonus token must actually be a contract (real ERC20),
-        // not an arbitrary EOA. address(0) is the valid native-ETH bonus sentinel.
-        if (_bonusToken != address(0)) {
-            require(_bonusToken.code.length > 0, "Bonus token must be a contract");
-        }
-
-        bytes memory bytecode = type(HeroArenaWorldCupInitializable).creationCode;
+        bytes memory bytecode = type(HeroArenaTournamentV1).creationCode;
         // include deployNonce so the same params can be deployed more than
         // once and a salt collision can never silently return address(0).
         bytes32 salt =
-            keccak256(abi.encodePacked(_adminAddress, _bonusToken, _bonusAmount, deployNonce));
+            keccak256(abi.encodePacked(_adminAddress, _maxRegisteredPlayers, deployNonce));
         unchecked { ++deployNonce; }
 
         address wcAddress;
@@ -67,7 +66,7 @@ contract HeroArenaWorldCupDeployer is Ownable {
         // instead of calling initialize() on the zero address.
         require(wcAddress != address(0), "CREATE2 deployment failed");
 
-        HeroArenaWorldCupInitializable(payable(wcAddress)).initialize(_adminAddress, address(HapToken), registrationFee, address(HeroArenaProfileSC), _bonusToken, _bonusAmount);
+        HeroArenaTournamentV1(wcAddress).initialize(_adminAddress, address(HapToken), registrationFee, address(HeroArenaProfileSC), _maxRegisteredPlayers);
 
         if (currentWCAddress != wcAddress) {
             currentWCAddress = wcAddress;
