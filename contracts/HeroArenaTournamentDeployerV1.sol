@@ -20,9 +20,6 @@ contract HeroArenaTournamentDeployerV1 is Ownable {
     IERC20 public immutable HapToken;
     HeroArenaProfileInterface public immutable HeroArenaProfileSC;
 
-    // Fee of HAP that a user needs to pay to for registration
-    uint256 public registrationFee;
-
     // display current WorldCup smart contract address
     address public currentWCAddress;
 
@@ -33,12 +30,11 @@ contract HeroArenaTournamentDeployerV1 is Ownable {
     event AdminTokenRecovery(address indexed tokenRecovered, uint256 amount);
     event NewWCContract(address indexed idoAddress);
 
-    constructor(IERC20 _HapToken, uint256 _registrationFee, HeroArenaProfileInterface _HeroArenaProfileSC) Ownable(msg.sender) {
+    constructor(IERC20 _HapToken, HeroArenaProfileInterface _HeroArenaProfileSC) Ownable(msg.sender) {
         require(address(_HapToken) != address(0), "HapToken cannot be zero");
         require(address(_HeroArenaProfileSC) != address(0), "Profile SC cannot be zero");
         TournamentDependencies.validate(address(_HapToken), address(_HeroArenaProfileSC));
         HapToken = _HapToken;
-        registrationFee = _registrationFee;
         HeroArenaProfileSC = _HeroArenaProfileSC;
     }
 
@@ -66,7 +62,7 @@ contract HeroArenaTournamentDeployerV1 is Ownable {
         // instead of calling initialize() on the zero address.
         require(wcAddress != address(0), "CREATE2 deployment failed");
 
-        HeroArenaTournamentV1(wcAddress).initialize(_adminAddress, address(HapToken), registrationFee, address(HeroArenaProfileSC), _maxRegisteredPlayers);
+        HeroArenaTournamentV1(wcAddress).initialize(_adminAddress, address(HapToken), address(HeroArenaProfileSC), _maxRegisteredPlayers);
 
         if (currentWCAddress != wcAddress) {
             currentWCAddress = wcAddress;

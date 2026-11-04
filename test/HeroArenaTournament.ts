@@ -45,13 +45,13 @@ describe("HeroArenaTournament (Deployer + Initializable)", async function () {
 
     const deployer = await viem.deployContract("HeroArenaTournamentDeployerV1", [
       hap.address,
-      REG_FEE,
       profile.address,
     ]);
 
     await deployer.write.createTournament([owner, maxRegisteredPlayers]);
     const wcAddr = await deployer.read.currentWCAddress();
     const wc = await viem.getContractAt("HeroArenaTournamentV1", wcAddr);
+    await wc.write.updateRegistrationFee([REG_FEE]);
     await wc.write.grantRole([LIQUIDATOR_ROLE, liquidator]);
 
     return { hap, strayToken, profile, deployer, wc };
@@ -125,7 +125,7 @@ describe("HeroArenaTournament (Deployer + Initializable)", async function () {
       await profile.write.setRegistered([carol, true]);
       await assert.rejects(wc.write.addRegisterPlayerAddresses([[carol]]), /Registration limit reached/);
       await assert.rejects(
-        wc.write.initialize([owner, hap.address, REG_FEE, profile.address, 256n]),
+        wc.write.initialize([owner, hap.address, profile.address, 256n]),
         new RegExp(`AlreadyInitialized\\(\\)|${keccak256(toBytes("AlreadyInitialized()")).slice(0, 10)}`),
       );
       await deployer.write.createTournament([owner, 256n]);
@@ -141,8 +141,9 @@ describe("HeroArenaTournament (Deployer + Initializable)", async function () {
       assert.equal(await deployer.read.currentWCAddress(), previous);
       assert.equal(await deployer.read.deployNonce(), 1n);
       const direct = await viem.deployContract("HeroArenaTournamentV1");
-      await assert.rejects(direct.write.initialize([owner, hap.address, REG_FEE, profile.address, 0n]), /Registration limit must be 2 at least/);
-      await direct.write.initialize([owner, hap.address, REG_FEE, profile.address, 64n]);
+      await assert.rejects(direct.write.initialize([owner, hap.address, profile.address, 0n]), /Registration limit must be 2 at least/);
+      await direct.write.initialize([owner, hap.address, profile.address, 64n]);
+      await direct.write.updateRegistrationFee([REG_FEE]);
       assert.equal(await direct.read.maxRegisteredPlayers(), 64n);
     });
 
@@ -154,6 +155,36 @@ describe("HeroArenaTournament (Deployer + Initializable)", async function () {
         }),
       );
     });
+  });
+
+  it("configures each tournament fee independently with zero as the default", async function () {
+    const { wc, deployer } = await deploy();
+    await deployer.write.createTournament([owner, 128n]);
+    const other = await viem.getContractAt("HeroArenaTournamentV1", await deployer.read.currentWCAddress());
+    assert.equal(await other.read.registrationFee(), 0n);
+    await other.write.updateRegistrationFee([7n]);
+    assert.equal(await other.read.registrationFee(), 7n);
+    assert.equal(await wc.read.registrationFee(), REG_FEE);
+  });
+
+  it("allows owner fee changes until the first successful battle and locks them permanently", async function () {
+    const { wc, hap, profile } = await deploy();
+    await assert.rejects(wc.write.updateRegistrationFee([1n], { account: strangerClient.account }));
+    await openRegistration(wc);
+    await register(wc, hap, profile, aliceClient);
+    await wc.write.updateRegistrationFee([REG_FEE / 2n]);
+    await register(wc, hap, profile, bobClient);
+    assert.equal(await wc.read.paidFee([alice]), REG_FEE);
+    assert.equal(await wc.read.paidFee([bob]), REG_FEE / 2n);
+    await advanceTimeTo(await wc.read.registerDeadline());
+    await assert.rejects(wc.write.createBattle([alice, alice], { account: liquidatorClient.account }), /Players must differ/);
+    await wc.write.updateRegistrationFee([0n]);
+    assert.equal(await wc.read.registrationFee(), 0n);
+    await createBattle(wc, [alice, bob]);
+    await assert.rejects(wc.write.updateRegistrationFee([1n]), /Battle already created/);
+    await wc.write.settleBattle([1n, alice], { account: liquidatorClient.account });
+    await assert.rejects(wc.write.updateRegistrationFee([0n]), /Battle already created/);
+    assert.equal(await wc.read.registrationFee(), 0n);
   });
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -429,7 +460,8 @@ describe("HeroArenaTournament (Deployer + Initializable)", async function () {
       const hap = await viem.deployContract("MockRefundERC20");
       const profile = await viem.deployContract("MockHeroArenaProfile");
       const wc = await viem.deployContract("HeroArenaTournamentV1");
-      await wc.write.initialize([owner, hap.address, REG_FEE, profile.address, 128n]);
+      await wc.write.initialize([owner, hap.address, profile.address, 128n]);
+      await wc.write.updateRegistrationFee([REG_FEE]);
       await wc.write.grantRole([LIQUIDATOR_ROLE, liquidator]);
       await assert.rejects(wc.write.resumeAllBattles(), /Refunds not started/);
       await openRegistration(wc);
@@ -503,7 +535,8 @@ describe("HeroArenaTournament (Deployer + Initializable)", async function () {
       const hap = await viem.deployContract("MockRefundERC20");
       const profile = await viem.deployContract("MockHeroArenaProfile");
       const wc = await viem.deployContract("HeroArenaTournamentV1");
-      await wc.write.initialize([owner, hap.address, REG_FEE, profile.address, 128n]);
+      await wc.write.initialize([owner, hap.address, profile.address, 128n]);
+      await wc.write.updateRegistrationFee([REG_FEE]);
       await wc.write.grantRole([LIQUIDATOR_ROLE, liquidator]);
       await openRegistration(wc);
       await register(wc, hap, profile, aliceClient);

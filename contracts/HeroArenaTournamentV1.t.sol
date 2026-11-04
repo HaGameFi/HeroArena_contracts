@@ -38,7 +38,8 @@ contract HeroArenaTournamentV1Test is Test {
 
         wc = new HeroArenaTournamentV1();
         // Explicitly authorize a separate settlement account.
-        wc.initialize(admin, address(hap), REG_FEE, address(profile), 128);
+        wc.initialize(admin, address(hap), address(profile), 128);
+        wc.updateRegistrationFee(REG_FEE);
         wc.grantRole(LIQUIDATOR_ROLE, liquidator);
     }
 
@@ -122,7 +123,7 @@ contract HeroArenaTournamentV1Test is Test {
 
     function test_Initialize_RevertsOnSecondCall() public {
         vm.expectRevert(HeroArenaTournamentV1.AlreadyInitialized.selector);
-        wc.initialize(admin, address(hap), REG_FEE, address(profile), 128);
+        wc.initialize(admin, address(hap), address(profile), 128);
     }
 
     // ═════════════════════════════════════════════════════════════════════════
@@ -315,7 +316,8 @@ contract HeroArenaTournamentV1Test is Test {
         MockRefundERC20 token = new MockRefundERC20();
         hap = token;
         wc = new HeroArenaTournamentV1();
-        wc.initialize(admin, address(token), REG_FEE, address(profile), 128);
+        wc.initialize(admin, address(token), address(profile), 128);
+        wc.updateRegistrationFee(REG_FEE);
         wc.grantRole(LIQUIDATOR_ROLE, liquidator);
         _openRegistration();
         _register(alice);
@@ -381,7 +383,8 @@ contract HeroArenaTournamentV1Test is Test {
         MockRefundERC20 token = new MockRefundERC20();
         hap = token;
         wc = new HeroArenaTournamentV1();
-        wc.initialize(admin, address(hap), REG_FEE, address(profile), 128);
+        wc.initialize(admin, address(hap), address(profile), 128);
+        wc.updateRegistrationFee(REG_FEE);
         _openRegistration();
         _register(alice);
         _register(bob);

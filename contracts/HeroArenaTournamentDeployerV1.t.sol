@@ -31,7 +31,6 @@ contract HeroArenaTournamentDeployerV1Test is Test {
 
         deployer = new HeroArenaTournamentDeployerV1(
             hap,
-            REG_FEE,
             HeroArenaProfileInterface(address(profile))
         );
     }
@@ -51,19 +50,18 @@ contract HeroArenaTournamentDeployerV1Test is Test {
 
     function test_Constructor_SetsDeps() public view {
         assertEq(address(deployer.HapToken()), address(hap));
-        assertEq(deployer.registrationFee(), REG_FEE);
         assertEq(address(deployer.HeroArenaProfileSC()), address(profile));
         assertEq(deployer.owner(), address(this));
     }
 
     function test_Constructor_RejectsZeroHap() public {
         vm.expectRevert("HapToken cannot be zero");
-        new HeroArenaTournamentDeployerV1(MockERC20(address(0)), REG_FEE, HeroArenaProfileInterface(address(profile)));
+        new HeroArenaTournamentDeployerV1(MockERC20(address(0)), HeroArenaProfileInterface(address(profile)));
     }
 
     function test_Constructor_RejectsZeroProfile() public {
         vm.expectRevert("Profile SC cannot be zero");
-        new HeroArenaTournamentDeployerV1(hap, REG_FEE, HeroArenaProfileInterface(address(0)));
+        new HeroArenaTournamentDeployerV1(hap, HeroArenaProfileInterface(address(0)));
     }
 
     // ═════════════════════════════════════════════════════════════════════════
@@ -78,7 +76,7 @@ contract HeroArenaTournamentDeployerV1Test is Test {
         HeroArenaTournamentV1 wc = HeroArenaTournamentV1(payable(wcAddr));
         // C-1: deps are forwarded into the deployed contract
         assertEq(address(wc.HapToken()), address(hap));
-        assertEq(wc.registrationFee(), REG_FEE);
+        assertEq(wc.registrationFee(), 0);
         assertEq(wc.maxRegisteredPlayers(), 128);
         assertEq(address(wc.HeroArenaProfileSC()), address(profile));
         // Admin owns it and manages roles, but receives no settlement role.

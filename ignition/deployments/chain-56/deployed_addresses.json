@@ -5,5 +5,7 @@
   "HeroArenaMeetTheDwarvesModule#HeroArenaMeetTheDwarves": "0xCaCe3f1EF0FDb24EdDd3Fcefc736Cd526208966a",
   "HeroArenaMeetTheTribeModule#HeroArenaMeetTheTribe": "0x26D10835cdd999dEc19969500D83C0c06F774591",
   "HeroArenaMiningFactoryV3Module#HeroArenaMiningFactoryV3": "0x2305E24623Fd0ab0891CF975510237D5E899D231",
-  "HeroArenaTournamentDeployerV1Module#HeroArenaTournamentDeployerV1": "0x924539013DFb59D0F3c8B954F24489Af682c6b64"
+  "HeroArenaTournamentDeployerV1Module#HeroArenaTournamentDeployerV1": "0x924539013DFb59D0F3c8B954F24489Af682c6b64",
+  "HeroArenaMiningFactoryV4Module#HeroArenaMiningFactoryV4": "0x60306BFb414016c7FD799EAA39C2AeEe3EAD492b",
+  "HeroArenaMiningBattleFieldV2Module#HeroArenaMiningBattleFieldV2": "0x40B3CC1674A1E37e3eC304c9427257C7bBF96f9F"
 }

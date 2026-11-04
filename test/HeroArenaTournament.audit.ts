@@ -11,7 +11,7 @@ it("audit: retained admin and cancelled HAP lock", async () => {
   const hap = await viem.deployContract("MockERC20");
   const profile = await viem.deployContract("MockHeroArenaProfile");
   const wc = await viem.deployContract("HeroArenaTournamentV1");
-  await wc.write.initialize([owner.account.address, hap.address, 0n, profile.address, 128n]);
+  await wc.write.initialize([owner.account.address, hap.address, profile.address, 128n]);
   const adminRole = await wc.read.DEFAULT_ADMIN_ROLE();
   const liquidatorRole = keccak256(toBytes("LIQUIDATOR_ROLE"));
   await wc.write.grantRole([adminRole, oldAdmin.account.address]);
@@ -30,7 +30,7 @@ it("audit: retained admin and cancelled HAP lock", async () => {
   await wc.write.createBattle([alice.account.address, bob.account.address], { account: oldAdmin.account });
   await wc.write.settleBattle([1n, alice.account.address], { account: oldAdmin.account });
   const cancelled = await viem.deployContract("HeroArenaTournamentV1");
-  await cancelled.write.initialize([owner.account.address, hap.address, 0n, profile.address, 128n]);
+  await cancelled.write.initialize([owner.account.address, hap.address, profile.address, 128n]);
   await hap.write.mint([cancelled.address, 123n]);
   await cancelled.write.startRefundAll();
   assert.equal(await cancelled.read.registeredPlayerCount(), 0n);
@@ -47,7 +47,7 @@ it("audit regression: rejects a one-player cap", async () => {
   const profile = await viem.deployContract("MockHeroArenaProfile");
   const wc = await viem.deployContract("HeroArenaTournamentV1");
   await assert.rejects(
-    wc.write.initialize([owner.account.address, hap.address, 0n, profile.address, 1n]),
+    wc.write.initialize([owner.account.address, hap.address, profile.address, 1n]),
     /Registration limit must be 2 at least/,
   );
 });
@@ -58,7 +58,8 @@ it("audit: a sole failed refund recipient cannot enter a battle or unlock surplu
   const hap = await viem.deployContract("MockRefundERC20");
   const profile = await viem.deployContract("MockHeroArenaProfile");
   const wc = await viem.deployContract("HeroArenaTournamentV1");
-  await wc.write.initialize([owner.account.address, hap.address, 100n, profile.address, 128n]);
+  await wc.write.initialize([owner.account.address, hap.address, profile.address, 128n]);
+  await wc.write.updateRegistrationFee([100n]);
   await wc.write.grantRole([keccak256(toBytes("LIQUIDATOR_ROLE")), owner.account.address]);
   const client = await viem.getPublicClient();
   await wc.write.setRegisterDeadline([(await client.getBlock()).timestamp + 100n]);
@@ -95,7 +96,8 @@ it("audit regression: stopped tournaments cannot reopen registration or accept f
   const hap = await viem.deployContract("MockERC20");
   const profile = await viem.deployContract("MockHeroArenaProfile");
   const wc = await viem.deployContract("HeroArenaTournamentV1");
-  await wc.write.initialize([owner.account.address, hap.address, 100n, profile.address, 128n]);
+  await wc.write.initialize([owner.account.address, hap.address, profile.address, 128n]);
+  await wc.write.updateRegistrationFee([100n]);
   await wc.write.grantRole([keccak256(toBytes("LIQUIDATOR_ROLE")), owner.account.address]);
   await wc.write.stopCreateBattle();
   await assert.rejects(wc.write.setRegisterDeadline([(await client.getBlock()).timestamp + 100n]), /Battle creation permanently stopped/);
@@ -124,11 +126,12 @@ it("audit regression: rejects invalid dependencies through direct initialization
     [hap.address, hap.address, /Invalid Profile interface/],
   ] as const) {
     const wc = await viem.deployContract("HeroArenaTournamentV1");
-    await assert.rejects(wc.write.initialize([owner.account.address, token, 100n, profileAddress, 128n]), reason);
-    await wc.write.initialize([owner.account.address, hap.address, 100n, profile.address, 128n]);
+    await assert.rejects(wc.write.initialize([owner.account.address, token, profileAddress, 128n]), reason);
+    await wc.write.initialize([owner.account.address, hap.address, profile.address, 128n]);
+    await wc.write.updateRegistrationFee([100n]);
   await wc.write.grantRole([keccak256(toBytes("LIQUIDATOR_ROLE")), owner.account.address]);
     assert.equal((await wc.read.owner()).toLowerCase(), owner.account.address.toLowerCase());
-    await assert.rejects(viem.deployContract("HeroArenaTournamentDeployerV1", [token, 100n, profileAddress]));
+    await assert.rejects(viem.deployContract("HeroArenaTournamentDeployerV1", [token, profileAddress]));
   }
 });
 
@@ -139,7 +142,8 @@ it("audit regression: transfer-tax registration rolls back tokens, allowance and
   const hap = await viem.deployContract("MockFeeOnTransferERC20");
   const profile = await viem.deployContract("MockHeroArenaProfile");
   const wc = await viem.deployContract("HeroArenaTournamentV1");
-  await wc.write.initialize([owner.account.address, hap.address, 100n, profile.address, 128n]);
+  await wc.write.initialize([owner.account.address, hap.address, profile.address, 128n]);
+  await wc.write.updateRegistrationFee([100n]);
   await wc.write.grantRole([keccak256(toBytes("LIQUIDATOR_ROLE")), owner.account.address]);
   await wc.write.setRegisterDeadline([(await client.getBlock()).timestamp + 100n]);
   await profile.write.setRegistered([alice.account.address, true]);
@@ -162,7 +166,8 @@ it("audit regression: resuming before the first battle cannot prematurely stop c
   const hap = await viem.deployContract("MockRefundERC20");
   const profile = await viem.deployContract("MockHeroArenaProfile");
   const wc = await viem.deployContract("HeroArenaTournamentV1");
-  await wc.write.initialize([owner.account.address, hap.address, 100n, profile.address, 128n]);
+  await wc.write.initialize([owner.account.address, hap.address, profile.address, 128n]);
+  await wc.write.updateRegistrationFee([100n]);
   await wc.write.grantRole([keccak256(toBytes("LIQUIDATOR_ROLE")), owner.account.address]);
   await wc.write.setRegisterDeadline([(await client.getBlock()).timestamp + 100n]);
   for (const player of [alice, bob]) {

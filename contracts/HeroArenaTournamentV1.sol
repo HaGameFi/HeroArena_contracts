@@ -126,7 +126,7 @@ contract HeroArenaTournamentV1 is Ownable, AccessControl, ReentrancyGuard {
 
     }
 
-    function initialize(address _adminAddress, address _hapTokenAddress, uint256 _registrationFee, address _haProfileAddress, uint256 _maxRegisteredPlayers) public {
+    function initialize(address _adminAddress, address _hapTokenAddress, address _haProfileAddress, uint256 _maxRegisteredPlayers) public {
         if (isInitialized) {
             revert AlreadyInitialized();
         }
@@ -139,7 +139,6 @@ contract HeroArenaTournamentV1 is Ownable, AccessControl, ReentrancyGuard {
         transferOwnership(_adminAddress);
 
         HapToken = IERC20(_hapTokenAddress);
-        registrationFee = _registrationFee;
         maxRegisteredPlayers = _maxRegisteredPlayers;
         HeroArenaProfileSC = HeroArenaProfileInterface(_haProfileAddress);
 
@@ -531,9 +530,11 @@ contract HeroArenaTournamentV1 is Ownable, AccessControl, ReentrancyGuard {
     // =====================================================================
 
     /**
-     * Update Registration's fee.
+     * @notice Update the registration fee before the first successful battle creation.
+     * @dev Defaults to zero. Existing players retain their actual paidFee for refunds.
      */
     function updateRegistrationFee(uint256 _newFee) external onlyOwner {
+        require(_battleCount == 0, "Battle already created");
         registrationFee = _newFee;
 
         // emit event
