@@ -7,5 +7,6 @@
   "HeroArenaMiningFactoryV3Module#HeroArenaMiningFactoryV3": "0x2305E24623Fd0ab0891CF975510237D5E899D231",
   "HeroArenaTournamentDeployerV1Module#HeroArenaTournamentDeployerV1": "0x924539013DFb59D0F3c8B954F24489Af682c6b64",
   "HeroArenaMiningFactoryV4Module#HeroArenaMiningFactoryV4": "0x60306BFb414016c7FD799EAA39C2AeEe3EAD492b",
-  "HeroArenaMiningBattleFieldV2Module#HeroArenaMiningBattleFieldV2": "0x40B3CC1674A1E37e3eC304c9427257C7bBF96f9F"
+  "HeroArenaMiningBattleFieldV2Module#HeroArenaMiningBattleFieldV2": "0x40B3CC1674A1E37e3eC304c9427257C7bBF96f9F",
+  "HeroArenaMiningStationV2Module#HeroArenaMiningStationV2": "0x9AE7Bff0379BB0311Fb65dE10E20ED8F66366410"
 }
