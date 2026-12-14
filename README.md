@@ -98,23 +98,26 @@
 0x924539013DFb59D0F3c8B954F24489Af682c6b64 (BscMainnet)
 0xd381C1bee405b3ab5B66A9bC05A45C6Bb3ACb7FB (BscMainnet USDT)
 
-### HeroArenaTournamentV1
+### HeroArenaTournamentV1E1
 0xbe2b6Bae55b6E94D38e8Cd8942daA74600f37f0f (BscMainnet USDT)
 
-### HeroArenaTournamentV2
+### HeroArenaTournamentV1E2
 0x75F7872B03b82C307845cb1eB9c4B80635332F8C (BscMainnet USDT)
 
-### HeroArenaTournamentV3
+### HeroArenaTournamentV1E3
 0x64b2b3bb550d80f77208bd52f0d039af5a1a1395 (BscMainnet USDT)
 
-### HeroArenaTournamentV4
+### HeroArenaTournamentV1E4
 0x223590eB668Bb80B4F3B4003911b67E7c1606d11 (BscMainnet USDT)
 
-### HeroArenaTournamentV5
+### HeroArenaTournamentV1E5
 0xB5BE63e2D0925AAC9ce59dF3b4D4ED3B8cAdB49F (BscMainnet USDT)
 
 ### HeroArenaTournamentDeployerV2
 0xB246466B05A717806c17578f0a0bfFF1493A9536 (BscMainnet USDT)
+
+### HeroArenaTournamentV2E1
+0x113efd73740c724c5e0600a2b5032f6e6b0f5e7a (BscMainnet USDT)
 
 ### AVATAR_ROLE
 0x4ad03022a30d74eec4387df6b3113797d5e272979263cc8e2f27b1c508217b6c
